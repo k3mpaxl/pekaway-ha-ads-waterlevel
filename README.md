@@ -1,75 +1,58 @@
-# ADS1115 Water Level — Home Assistant Integration
+<p align="center">
+  <img src="https://raw.githubusercontent.com/k3mpaxl/pekaway-ha-ads-waterlevel/main/custom_components/ads_waterlevel/brand/icon@2x.png" width="120" alt="ADS1115 Water Level">
+</p>
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
-[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-%E2%89%A52024.10-blue)](https://www.home-assistant.io/)
+# ADS1115 Water Level for Home Assistant
+
+**Know how much water is left in your tanks.**
+
+Read up to four tank sensors through an ADS1115 converter and get the level in liters, calibrated with your own measured points. Everything is set up in the UI. One of the [Pekaway VAN PI CORE](https://github.com/k3mpaxl/pekaway-vanpi-homeassistant) integrations.
+
+[![Add to HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=k3mpaxl&repository=pekaway-ha-ads-waterlevel&category=integration)
+
+[![Release](https://img.shields.io/github/v/release/k3mpaxl/pekaway-ha-ads-waterlevel)](https://github.com/k3mpaxl/pekaway-ha-ads-waterlevel/releases)
 [![Validate](https://github.com/k3mpaxl/pekaway-ha-ads-waterlevel/actions/workflows/validate.yml/badge.svg)](https://github.com/k3mpaxl/pekaway-ha-ads-waterlevel/actions/workflows/validate.yml)
-
-Read water tank levels using an **ADS1115** 4-channel ADC on the I²C bus. Supports up to 4 tanks with configurable voltage/resistance-to-liter mapping.
-
-> Part of the [Pekaway VAN PI CORE](https://github.com/k3mpaxl/pekaway-vanpi-homeassistant) integration family.
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-%E2%89%A52024.12-blue)](https://www.home-assistant.io/)
 
 ## Features
 
-- Up to **4 channels** (single-ended or differential)
-- Modes: **voltage**, **resistive**, **capacitive**
-- Custom mapping curves via measured points (`liters - volts`, one line per point)
-- Alternative linear calibration via **empty voltage** and **full voltage**
-- Pull-up resistor configuration for resistive sensors
-- Full Config Flow UI — no YAML needed
-- Editable per-tank Options Flow (channel, mode, electrical parameters, calibration)
-- Fully localized UI in English and German (Deutsch)
-- Automatic reload of the integration when options are saved
+- **Up to 4 tanks** on one ADS1115 (single-ended or differential channels)
+- **Three sensor types** – voltage, resistive and capacitive
+- **Level in liters** from a curve of measured points (`liters – volts`), or from a simple empty/full calibration
+- **Pull-up resistor and voltage divider** settings for resistive sensors
+- **Edit a tank later** in the options – new values apply at once, no restart
+- **English and German** UI
+- Set up completely in the UI, no YAML
 
-## Prerequisites
+## Why you need it
 
-| | |
-|---|---|
-| **Hardware** | ADS1115 ADC on I²C bus |
-| **Raspberry Pi** | `dtparam=i2c_vc=on`, `dtparam=i2c_arm=on` and `i2c-dev` module in `config.txt` |
-| **Home Assistant** | ≥ 2024.10 |
+| ❌ Without | ✅ With |
+| :--- | :--- |
+| A tank sensor only gives a voltage, and its curve is not a straight line | Liters per tank, calibrated with a few measured points |
+| You open the hatch to see how much is left | The level is on your dashboard, with history and alerts (e.g. "below 15 L") |
 
-> See the [VAN PI CORE setup guide](https://github.com/k3mpaxl/pekaway-vanpi-homeassistant#2-configtxt-anpassen) for detailed `config.txt` and I²C instructions.
+## Supported hardware
 
-## Installation via HACS
+| Hardware | Notes |
+| :--- | :--- |
+| ADS1115 on the I²C bus | default bus `1`, default address `0x48`; e.g. the converter on the Pekaway VAN PI CORE board |
+| Voltage, resistive and capacitive tank sensors | one per ADS1115 channel (1–4) |
 
-1. **HACS** → **Integrations** → three dots → **Custom repositories**
-2. Add: `https://github.com/k3mpaxl/pekaway-ha-ads-waterlevel` → **Integration**
-3. Install **ADS1115 Water Level**, restart Home Assistant.
+Needs Home Assistant 2024.12 or newer, and on the Raspberry Pi `dtparam=i2c_vc=on`, `dtparam=i2c_arm=on` and the `i2c-dev` module – see the [VAN PI CORE setup guide](https://github.com/k3mpaxl/pekaway-vanpi-homeassistant#2-configtxt-anpassen).
 
-## Setup
+## Quick start
 
-1. **Settings → Devices & Services → + Add Integration**
-2. Search for **ADS1115 Water Level**
-3. Enter I²C bus and address (default `0x48`)
-4. Configure each tank: name, channel, mode, and mapping curve.
-5. Optional calibration: add a list of measured points `{l: liters, v: volts}` (see format below).
-6. Alternative: leave the list empty and enter **Empty voltage** + **Full voltage** for linear 0-100 L calibration.
+1. Click **Add to HACS** above (or HACS → ⋮ → *Custom repositories* → `https://github.com/k3mpaxl/pekaway-ha-ads-waterlevel`, category *Integration*), download, restart Home Assistant.
+2. **Settings → Devices & Services → Add integration → ADS1115 Water Level**, enter the I²C bus and address.
+3. Add your tanks: name, channel, sensor mode and calibration. A level sensor in liters appears for each tank.
 
-### Editing later
+## Calibrating a tank
 
-Via **Settings → Devices & Services → ADS1115 Water Level → Configure** you can pick any configured tank and edit it later. The options flow lets you change:
+Either enter **measured points** (accurate over the whole range) or an **empty and full voltage** (quick, linear 0–100 L). Not both.
 
-- Channel (1–4)
-- Sensor mode (`voltage`, `resistive`, `capacitive`)
-- Maximum voltage (`v_max`) and invert flag
-- Voltage divider ratio
-- Pull-up resistor and reference voltage (for `resistive` mode)
-- Calibration — either **measured points** or **empty/full voltage**
+### Measured points
 
-Saving options triggers an automatic reload of the integration, so new values take effect immediately without restarting Home Assistant.
-
-> The **tank name** cannot be changed via the options flow (it is the stable identifier for overrides and entity IDs). To rename a tank, remove and re-add the integration.
-
-The I²C **bus and address** of the ADS1115 are changed via the **Reconfigure** entry of the integration, not via options.
-
-### Calibration format
-
-Measured points are entered as a **structured list** (the field uses Home Assistant's built-in YAML/JSON editor — the same component used in the automation UI, so it stays responsive with any number of points). Each entry has two keys:
-
-- `l` — liters
-- `v` — volts
-
-YAML example (short):
+The field uses Home Assistant's built-in YAML/JSON editor. Each entry has two keys: `l` (liters) and `v` (volts).
 
 ```yaml
 - l: 13
@@ -82,7 +65,7 @@ YAML example (short):
   v: 2.263
 ```
 
-JSON equivalent:
+JSON works as well:
 
 ```json
 [
@@ -93,9 +76,7 @@ JSON equivalent:
 ]
 ```
 
-#### Full real-world example (Pekaway 100 L tank)
-
-A dense calibration table pays off, especially around the quarter, half, and three-quarter marks. Example with 14 measured points:
+A dense table pays off around the quarter, half and three-quarter marks. A real-world example for a 100 L tank with 14 points:
 
 ```yaml
 - l: 13
@@ -128,36 +109,51 @@ A dense calibration table pays off, especially around the quarter, half, and thr
   v: 2.263
 ```
 
-#### Rules
+Rules:
 
-- At least **2 points** are required
+- At least **2 points**
 - Voltages must be **strictly increasing** (no duplicates)
-- Points are sorted automatically by voltage
-- Interpolation between points is piecewise linear; outside the range the nearest value is held
+- Points are sorted by voltage automatically
+- Between points the level is interpolated linearly; outside the range the nearest value is held
 
-### Linear empty/full format
+### Empty and full voltage
 
-- Empty voltage = measured voltage when the tank is empty (0 L)
-- Full voltage = measured voltage when the tank is full (100 L)
-- Enter either measured points or empty/full voltages, not both
+- **Empty voltage** = measured voltage with the tank empty (0 L)
+- **Full voltage** = measured voltage with the tank full (100 L)
+
+## Changing a tank later
+
+**Settings → Devices & Services → ADS1115 Water Level → Configure**, pick a tank and change:
+
+- Channel (1–4)
+- Sensor mode (`voltage`, `resistive`, `capacitive`)
+- Maximum voltage (`v_max`) and the invert flag
+- Voltage divider ratio
+- Pull-up resistor and reference voltage (resistive mode)
+- Calibration (measured points or empty/full voltage)
+
+Saving reloads the integration, so the new values apply immediately.
+
+- The **tank name** cannot be changed there – it identifies the entities. To rename a tank, remove and re-add the integration.
+- The I²C **bus and address** are changed with **Reconfigure** on the integration, not in the options.
 
 ## Entities
 
-For each configured tank the integration creates:
+For every tank:
 
-- `sensor.<tank>_voltage` — raw input voltage after divider correction
-- `sensor.<tank>_level` — interpolated tank level in liters
-- `sensor.<tank>_resistance` — computed sensor resistance (only in `resistive` mode, disabled by default)
-
-## Language support
-
-The UI is provided in **English** and **Deutsch** via the standard Home Assistant translation system. No configuration needed — the language follows your Home Assistant profile.
+- `sensor.<tank>_voltage` – input voltage after the divider correction
+- `sensor.<tank>_level` – tank level in liters
+- `sensor.<tank>_resistance` – calculated sensor resistance (resistive mode only, disabled by default)
 
 ## Removal
 
-1. **Settings → Devices & Services** → click the integration → **Delete**
-2. Optionally uninstall via HACS.
+1. **Settings → Devices & Services** → open the integration → **Delete**.
+2. Optionally uninstall it in HACS.
+
+## Credits
+
+Grew out of the `ads_waterlevel` component of [maxlin1's Pekaway repository](https://github.com/maxlin1/PekawayVANPICORE_homeassistant), rewritten as a UI-configured integration.
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+MIT – see [LICENSE](./LICENSE).
